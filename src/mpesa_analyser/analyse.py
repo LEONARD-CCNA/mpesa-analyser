@@ -136,12 +136,12 @@ def analyse(statement: Statement, rules_path: str | Path | None = None) -> Analy
 
     spend = done[done["spending"] > 0]
     categories = (spend.groupby("category")["spending"].agg(["sum", "count"])
-                  .sort_values("sum", ascending=False).rename(columns={"sum": "amount"}))
+                  .sort_values("sum", ascending=False, kind="stable").rename(columns={"sum": "amount"}))
     categories["share"] = categories["amount"] / max(totals["spending"], 1)
     categories["per_month"] = categories["amount"] / months
 
     fee_rows = done[done["kind"] == "fee"]
-    by_type = fee_rows.groupby("fee_for")["withdrawn"].agg(["sum", "count"]).sort_values("sum", ascending=False)
+    by_type = fee_rows.groupby("fee_for")["withdrawn"].agg(["sum", "count"]).sort_values("sum", ascending=False, kind="stable")
     withdrawals = done[done["kind"] == "withdrawal"]
     sends = done[done["kind"] == "sent"]
     fees = {
@@ -176,12 +176,12 @@ def analyse(statement: Statement, rules_path: str | Path | None = None) -> Analy
             return pd.DataFrame(columns=["who", "amount", "count"])
         who = rows["name"].fillna("") + rows["number"].map(lambda n: f" ({n})" if n else "")
         out = rows.assign(who=who.str.strip()).groupby("who")[column].agg(["sum", "count"])
-        return out.sort_values("sum", ascending=False).rename(columns={"sum": "amount"}).head(8).reset_index()
+        return out.sort_values("sum", ascending=False, kind="stable").rename(columns={"sum": "amount"}).head(8).reset_index()
 
     shops = done[done["kind"].isin(["paybill", "buy_goods"])]
     businesses = (shops.assign(who=shops["name"].fillna(shops["number"]).fillna("Unknown"))
                   .groupby(["who", "category"])["withdrawn"].agg(["sum", "count"])
-                  .sort_values("sum", ascending=False).rename(columns={"sum": "amount"}).head(10).reset_index())
+                  .sort_values("sum", ascending=False, kind="stable").rename(columns={"sum": "amount"}).head(10).reset_index())
 
     recurring = _recurring(done)
 
@@ -196,9 +196,11 @@ def analyse(statement: Statement, rules_path: str | Path | None = None) -> Analy
     # The largest payment to and from each place, so one monthly bill doesn't fill the whole list.
     cols = ["time", "details", "category", "withdrawn", "paid_in"]
     who = done["name"].fillna(done["details"])
-    largest_out = spend.assign(who=who).sort_values("spending", ascending=False).drop_duplicates("who").head(8)[cols]
+    largest_out = (spend.assign(who=who).sort_values(["spending", "time"], ascending=[False, True], kind="stable")
+                   .drop_duplicates("who").head(8)[cols])
     earned = done[done["income"] > 0]
-    largest_in = earned.assign(who=who).sort_values("income", ascending=False).drop_duplicates("who").head(8)[cols]
+    largest_in = (earned.assign(who=who).sort_values(["income", "time"], ascending=[False, True], kind="stable")
+                  .drop_duplicates("who").head(8)[cols])
 
     ok, checked = statement.balance_checks
     other = done[done["kind"] == "other"]
@@ -239,4 +241,4 @@ def _recurring(done: pd.DataFrame) -> pd.DataFrame:
         })
     if not rows:
         return pd.DataFrame(columns=["name", "type", "category", "typical", "months", "day", "account"])
-    return pd.DataFrame(rows).sort_values("typical", ascending=False).reset_index(drop=True)
+    return pd.DataFrame(rows).sort_values("typical", ascending=False, kind="stable").reset_index(drop=True)
