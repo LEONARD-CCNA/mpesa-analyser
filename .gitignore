@@ -1,0 +1,12 @@
+# Never commit a real statement or anything made from one.
+*.pdf
+!examples/sample-statement.pdf
+*-report.html
+*.csv
+*.xlsx
+__pycache__/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.venv/

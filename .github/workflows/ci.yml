@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.11", "3.12", "3.13"]
+        include:
+          - os: windows-latest
+            python: "3.13"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[test]"
+      - run: pytest -q
+      - name: Run the command on the sample statement
+        run: |
+          mpesa-analyser summary examples/sample-statement.pdf --rules examples/rules.toml
+          mpesa-analyser report examples/sample-statement.pdf -o sample-report.html -q
+          mpesa-analyser export examples/sample-statement.pdf -o sample.xlsx -q
+
+  demo:
+    name: The demo report is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[test]"
+      - run: python tools/demo.py
+      - name: Rebuilding the demo changes nothing
+        run: git diff --exit-code -- docs/index.html

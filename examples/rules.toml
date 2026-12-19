@@ -1,0 +1,20 @@
+# Your own category rules. These are checked before the built-in ones, so they win.
+# Use it with: mpesa-analyser report statement.pdf --rules rules.toml
+
+# Rent: payments to your landlord's Pay Bill number with your house's account number.
+[[rule]]
+category = "Rent"
+number = "4002011"
+account = "B7-ROYSAMBU"
+
+# Money you send home every month, by the number it goes to.
+[[rule]]
+category = "Family"
+kind = "sent"
+number = "0722***418"
+
+# A church offering by Pay Bill, by name.
+[[rule]]
+category = "Giving"
+kind = "paybill"
+name = ["CHURCH", "PARISH", "MOSQUE", "TEMPLE"]

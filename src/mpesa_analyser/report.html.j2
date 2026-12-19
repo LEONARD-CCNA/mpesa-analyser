@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>M-Pesa statement analysis{% if holder %}: {{ holder }}{% endif %}</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface: #ffffff; --plane: #f6f7f8; --ink: #191919; --ink-2: #5f6368; --line: #e7e7e7; --axis: #c2c2c2;
+  --s1: #257de0; --s2: #f47230; --muted: #c9ced6; --in: #006c10; --out: #b3261e; --ring: rgba(11,11,11,0.10);
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark;
+    --surface: #191919; --plane: #0f0f0f; --ink: #efefef; --ink-2: #a3a3a3; --line: #303030; --axis: #474747;
+    --s1: #338ced; --s2: #e76624; --muted: #4a4f57; --in: #53c556; --out: #ff8a80; --ring: rgba(255,255,255,0.10); }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--plane); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 1rem; font-weight: 600; margin: 0 0 4px; color: var(--ink-2); }
+h2 { font-size: 1.25rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+p { margin: 0 0 10px; }
+.lede { color: var(--ink-2); margin-bottom: 16px; max-width: 68ch; }
+.meta { color: var(--ink-2); font-size: 0.9rem; margin: 0 0 28px; }
+.card { background: var(--surface); border-radius: 10px; box-shadow: 0 0 0 1px var(--ring); padding: 22px 24px; margin-bottom: 18px; }
+.hero { font-size: 3.1rem; font-weight: 650; line-height: 1.05; letter-spacing: -0.02em; margin: 6px 0 8px; }
+.hero small { font-size: 1.1rem; font-weight: 500; color: var(--ink-2); letter-spacing: 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 18px 24px; margin-top: 22px; }
+.tile b { display: block; font-size: 1.45rem; font-weight: 650; }
+.tile span { color: var(--ink-2); font-size: 0.88rem; }
+.chart { width: 100%; height: auto; display: block; margin: 12px 0 4px; overflow: visible; }
+.chart text { font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.chart .tick { fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.chart .faint { opacity: 0.8; font-size: 11px; }
+.chart .label { fill: var(--ink); }
+.chart .value { fill: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.chart .inside { fill: #fff; font-weight: 600; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .axis { stroke: var(--axis); stroke-width: 1; }
+.chart .s1 { fill: var(--s1); } .chart .s2 { fill: var(--s2); } .chart .muted { fill: var(--muted); }
+.chart .line { fill: none; stroke: var(--s1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .area { fill: var(--s1); opacity: 0.1; }
+.chart .dot, .chart .cross-dot { fill: var(--s1); stroke: var(--surface); stroke-width: 2; }
+.chart .cross { stroke: var(--axis); stroke-width: 1; }
+.chart .hit { fill: transparent; }
+.chart [data-tip]:hover:not(.hit) { opacity: 0.85; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; color: var(--ink-2); font-size: 0.88rem; margin: 6px 0 0; padding: 0; list-style: none; }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.legend .k1 { background: var(--s1); } .legend .k2 { background: var(--s2); }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--ink-2); font-size: 0.9rem; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem; }
+th { text-align: left; font-weight: 600; color: var(--ink-2); font-size: 0.82rem; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sub { color: var(--ink-2); font-size: 0.85rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.facts { margin: 12px 0 0; padding-left: 18px; }
+.facts li { margin-bottom: 6px; }
+.checks { list-style: none; padding-left: 0; }
+.checks li { display: flex; gap: 8px; }
+.in { color: var(--in); } .out { color: var(--out); }
+.check { display: inline-block; min-width: 1.2em; font-weight: 700; }
+.ok { color: var(--in); } .warn { color: var(--out); }
+footer { color: var(--ink-2); font-size: 0.85rem; margin-top: 28px; }
+#tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--surface); padding: 6px 9px; border-radius: 6px;
+       font-size: 0.82rem; max-width: 280px; display: none; z-index: 5; }
+.scroll { overflow-x: auto; }
+.bars { margin: 14px 0 4px; }
+.bar-row { display: grid; grid-template-columns: minmax(96px, 170px) 1fr; gap: 10px; align-items: center; padding: 4px 0; }
+.bar-name { text-align: right; font-size: 0.86rem; line-height: 1.2; }
+.bar-track { display: block; width: calc(100% - 70px); }
+.bar { display: block; position: relative; height: 18px; background: var(--s1); border-radius: 0 4px 4px 0; }
+.bar-value { position: absolute; left: calc(100% + 8px); top: 0; line-height: 18px; font-size: 0.82rem; font-weight: 600;
+  font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+.bar-row:hover .bar { opacity: 0.85; }
+@media (max-width: 640px) { .two { grid-template-columns: 1fr; } .hero { font-size: 2.3rem; } .hero small { display: block; margin-top: 6px; }
+  .card { padding: 18px; } .scroll .chart { min-width: 560px; }
+  .bar-row { grid-template-columns: 8em 1fr; gap: 8px; } .bar-name { font-size: 0.8rem; } }
+@media print { body { background: #fff; } .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; } details { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1>M-Pesa statement analysis</h1>
+<p class="meta">{% if holder %}{{ holder }}, {% endif %}{{ date(t.start, True) }} to {{ date(t.end, True) }} ({{ t.days }} days, {{ "{:,}".format(t.count) }} transactions). Made on your own computer from your statement; nothing was uploaded.</p>
+
+<section class="card">
+  <h2>On average, each month</h2>
+  <p class="hero">KES {{ kes(t.spending_per_month) }} <small>spent, of KES {{ kes(t.income_per_month) }} coming in</small></p>
+  <p class="lede">Over the whole period, {{ "more came in than went out" if t.net >= 0 else "more went out than came in" }}: KES {{ kes(t.income) }} in and KES {{ kes(t.spending) }} out, {{ "leaving" if t.net >= 0 else "a shortfall of" }} KES {{ kes(t.net|abs) }}. These figures leave out money moved to and from savings and Fuliza, which the statement's own totals include (KES {{ kes(t.paid_in) }} in, KES {{ kes(t.withdrawn) }} out).</p>
+  <div class="tiles">
+    <div class="tile"><b>{{ kes(t.income) }}</b><span>Income</span></div>
+    <div class="tile"><b>{{ kes(t.spending) }}</b><span>Spending</span></div>
+    <div class="tile"><b>{{ kes(t.saved) }}</b><span>Moved to savings, net</span></div>
+    <div class="tile"><b>{{ kes(fees.total) }}</b><span>M-Pesa charges</span></div>
+    <div class="tile"><b>{{ kes(fuliza.borrowed) }}</b><span>Borrowed on Fuliza</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Month by month</h2>
+  <p class="lede">What came in and went out each month.{% if any_partial %} Months marked “part” are cut short by the statement’s dates.{% endif %}</p>
+  <ul class="legend"><li><i class="k1"></i>Income</li><li><i class="k2"></i>Spending</li></ul>
+  <div class="scroll">{{ monthly_chart }}</div>
+  <details><summary>Show as a table</summary>
+  <table><tr><th>Month</th><th class="num">Income</th><th class="num">Spending</th><th class="num">Difference</th><th class="num">Charges</th><th class="num">Fuliza</th></tr>
+  {% for m in months %}<tr><td>{{ m.label }}{% if m.partial %} <span class="sub">(part)</span>{% endif %}</td><td class="num">{{ kes(m.income) }}</td><td class="num">{{ kes(m.spending) }}</td><td class="num {{ 'in' if m.net >= 0 else 'out' }}">{{ signed(m.net) }}</td><td class="num">{{ kes(m.fees) }}</td><td class="num">{{ kes(m.fuliza) }}</td></tr>
+  {% endfor %}</table></details>
+</section>
+
+<section class="card">
+  <h2>Where the money went</h2>
+  <p class="lede">Spending by category. Categories come from built-in rules for common businesses{% if custom_rules %} and your own rules{% endif %}; anything else paid by Pay Bill or Buy Goods is under “Other bills and shops”.</p>
+  {{ category_chart }}
+  <details><summary>Show as a table</summary>
+  <table><tr><th>Category</th><th class="num">Total</th><th class="num">Per month</th><th class="num">Share</th><th class="num">Payments</th></tr>
+  {% for c in categories %}<tr><td>{{ c.name }}</td><td class="num">{{ kes(c.amount) }}</td><td class="num">{{ kes(c.per_month) }}</td><td class="num">{{ pct(c.share) }}</td><td class="num">{{ c.count }}</td></tr>
+  {% endfor %}</table></details>
+</section>
+
+<section class="card">
+  <h2>Biggest places you paid</h2>
+  <table><tr><th>Business</th><th>Category</th><th class="num">Total</th><th class="num">Payments</th></tr>
+  {% for b in businesses %}<tr><td>{{ b.who }}</td><td>{{ b.category }}</td><td class="num">{{ kes(b.amount) }}</td><td class="num">{{ b["count"] }}</td></tr>
+  {% endfor %}</table>
+</section>
+
+{% if recurring %}
+<section class="card">
+  <h2>Regular payments</h2>
+  <p class="lede">Payments to the same place in at least three months, for about the same amount each time.</p>
+  <table><tr><th>To</th><th>Category</th><th class="num">Usually</th><th class="num">Around day</th><th class="num">Months</th></tr>
+  {% for r in recurring %}<tr><td>{{ r.name }}{% if r.account %} <span class="sub">Acc. {{ r.account }}</span>{% endif %}</td><td>{{ r.category }}</td><td class="num">{{ kes(r.typical) }}</td><td class="num">{{ r.day }}</td><td class="num">{{ r.months }}</td></tr>
+  {% endfor %}</table>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>M-Pesa charges</h2>
+  <p class="lede">KES {{ kes(fees.total) }} in {{ fees.count }} charges, about KES {{ kes(fees.per_month) }} a month and {{ pct(fees.share_of_spending, 1) }} of spending.</p>
+  {% if fee_split %}
+  {{ fee_split }}
+  <ul class="legend">{% for name, value, cls in fee_parts %}<li><i class="{{ 'k1' if cls == 's1' else 'k2' }}"></i>{{ name }}: KES {{ kes(value) }}</li>{% endfor %}</ul>
+  {% endif %}
+  <ul class="facts">
+    {% if fees.sends %}<li>{{ fees.sends }} transfers to people cost KES {{ kes(fees.send_fees) }} in charges{% if fees.sends %}, KES {{ kes(fees.send_fees / fees.sends) }} each on average{% endif %}.</li>{% endif %}
+    {% if fees.withdrawals %}<li>{{ fees.withdrawals }} cash withdrawals cost KES {{ kes(fees.withdrawal_fees) }}, KES {{ kes(fees.withdrawal_fees / fees.withdrawals) }} each on average.</li>{% endif %}
+    {% for row in other_fees %}<li>{{ row.name }}: KES {{ kes(row.amount) }} in {{ row.count }} charges.</li>{% endfor %}
+  </ul>
+</section>
+
+{% if fuliza.times %}
+<section class="card">
+  <h2>Fuliza</h2>
+  <p class="lede">Fuliza lent KES {{ kes(fuliza.borrowed) }} in {{ fuliza.times }} loans, on {{ fuliza.days }} different days in {{ fuliza.months }} month{{ "s" if fuliza.months != 1 }}, between {{ date(fuliza.first) }} and {{ date(fuliza.last) }}. KES {{ kes(fuliza.repaid) }} was repaid within the period. Fuliza’s own daily charges don’t appear on the statement as separate lines, so they aren’t counted here.</p>
+  <div class="tiles">
+    <div class="tile"><b>{{ fuliza.times }}</b><span>Times borrowed</span></div>
+    <div class="tile"><b>{{ kes(fuliza.borrowed / fuliza.times) }}</b><span>Average each time</span></div>
+    <div class="tile"><b>{{ kes(fuliza.largest) }}</b><span>Largest</span></div>
+  </div>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Your balance</h2>
+  <p class="lede">The balance at the end of each day.</p>
+  <div class="scroll">{{ balance_chart }}</div>
+  <details><summary>Show as a table (one row a week)</summary>
+  <table><tr><th>Day</th><th class="num">Balance</th></tr>
+  {% for d, v in weekly_balance %}<tr><td>{{ d.strftime("%a") }} {{ date(d) }}</td><td class="num">{{ kes(v) }}</td></tr>
+  {% endfor %}</table></details>
+</section>
+
+<section class="card">
+  <h2>When you spend</h2>
+  <p class="lede">Spending on an average day of each week. {{ busiest }}s are the biggest, at KES {{ kes(busiest_value) }}.</p>
+  <div class="scroll">{{ weekday_chart }}</div>
+  <details><summary>Show as a table</summary>
+  <table><tr><th>Day</th><th class="num">Average day</th><th class="num">Total</th></tr>
+  {% for day, row in weekdays %}<tr><td>{{ day }}</td><td class="num">{{ kes(row["mean"]) }}</td><td class="num">{{ kes(row["sum"]) }}</td></tr>
+  {% endfor %}</table></details>
+</section>
+
+<section class="card two">
+  <div>
+    <h2>Sent to</h2>
+    {% if people_sent %}<table><tr><th>Person</th><th class="num">Total</th><th class="num">Times</th></tr>
+    {% for p in people_sent %}<tr><td>{{ p.who }}</td><td class="num">{{ kes(p.amount) }}</td><td class="num">{{ p["count"] }}</td></tr>{% endfor %}</table>
+    {% else %}<p class="sub">No money sent to people.</p>{% endif %}
+  </div>
+  <div>
+    <h2>Received from</h2>
+    {% if people_received %}<table><tr><th>Person</th><th class="num">Total</th><th class="num">Times</th></tr>
+    {% for p in people_received %}<tr><td>{{ p.who }}</td><td class="num">{{ kes(p.amount) }}</td><td class="num">{{ p["count"] }}</td></tr>{% endfor %}</table>
+    {% else %}<p class="sub">No money received from people.</p>{% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>Largest transactions</h2>
+  <p class="lede">The largest payment to and from each person or business.</p>
+  <div class="two">
+    <div><table><tr><th>Out</th><th class="num">KES</th></tr>
+    {% for r in largest_out %}<tr><td>{{ r.what }}<br><span class="sub">{{ r.when }}, {{ r.category }}</span></td><td class="num out">{{ kes(r.amount) }}</td></tr>{% endfor %}</table></div>
+    <div><table><tr><th>In</th><th class="num">KES</th></tr>
+    {% for r in largest_in %}<tr><td>{{ r.what }}<br><span class="sub">{{ r.when }}, {{ r.category }}</span></td><td class="num in">{{ kes(r.amount) }}</td></tr>{% endfor %}</table></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Checks on the data</h2>
+  <ul class="facts checks">
+    <li><span class="check ok">✓</span>Read {{ q.rows }} rows from {{ q.pages }} pages.</li>
+    <li><span class="check {{ 'ok' if q.balance_ok == q.balance_checked else 'warn' }}">{{ "✓" if q.balance_ok == q.balance_checked else "!" }}</span>{{ q.balance_ok }} of {{ q.balance_checked }} rows add up: the previous balance, plus what came in, minus what went out, equals the balance shown.{% if q.balance_ok != q.balance_checked %} The others may have been misread; the totals above could be off by those rows.{% endif %}</li>
+    {% if q.not_completed %}<li><span class="check ok">✓</span>Left out {{ q.not_completed }} transaction{{ "s" if q.not_completed != 1 }} that didn’t complete ({% for s, n in q.statuses.items() %}{{ n }} {{ s.lower() }}{{ ", " if not loop.last }}{% endfor %}).</li>{% endif %}
+    <li><span class="check {{ 'ok' if not q.unrecognised else 'warn' }}">{{ "✓" if not q.unrecognised else "!" }}</span>{% if q.unrecognised %}{{ q.unrecognised }} transaction{{ "s" if q.unrecognised != 1 }} weren’t recognised and are counted under “Not recognised”, for example: {{ q.unrecognised_examples|join("; ") }}.{% else %}Every transaction’s type was recognised.{% endif %}</li>
+  </ul>
+</section>
+
+<footer>Made with <a href="https://github.com/LEONARD-CCNA/mpesa-analyser">mpesa-analyser</a> on {{ generated }}. It isn’t made by or affiliated with Safaricom. Export the transactions with <code>mpesa-analyser export</code> to check any figure in a spreadsheet.</footer>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+// Hover tooltips for the charts, and a crosshair on the balance line. The tables carry the same numbers.
+(function () {
+  var tip = document.getElementById("tip");
+  function show(text, x, y) { tip.textContent = text; tip.style.display = "block";
+    tip.style.left = Math.min(x + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (y + 14) + "px"; }
+  function hide() { tip.style.display = "none"; }
+  document.querySelectorAll("[data-tip]").forEach(function (el) {
+    el.addEventListener("mousemove", function (e) { show(el.getAttribute("data-tip"), e.clientX, e.clientY); });
+    el.addEventListener("mouseleave", hide);
+  });
+  document.querySelectorAll(".crosshair").forEach(function (rect) {
+    var svg = rect.ownerSVGElement, line = svg.querySelector(".cross"), dot = svg.querySelector(".cross-dot");
+    var pts = rect.getAttribute("data-points").split(";").map(function (p) { var a = p.split("|"); return [+a[0], +a[1], a[2]]; });
+    rect.addEventListener("mousemove", function (e) {
+      var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      var x = pt.matrixTransform(svg.getScreenCTM().inverse()).x, best = pts[0];
+      pts.forEach(function (p) { if (Math.abs(p[0] - x) < Math.abs(best[0] - x)) best = p; });
+      line.setAttribute("x1", best[0]); line.setAttribute("x2", best[0]); line.setAttribute("visibility", "visible");
+      dot.setAttribute("cx", best[0]); dot.setAttribute("cy", best[1]); dot.setAttribute("visibility", "visible");
+      show(best[2], e.clientX, e.clientY);
+    });
+    rect.addEventListener("mouseleave", function () { hide(); line.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); });
+  });
+})();
+</script>
+</body>
+</html>

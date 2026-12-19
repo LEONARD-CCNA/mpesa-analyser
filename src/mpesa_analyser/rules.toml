@@ -1,0 +1,71 @@
+# Built-in spending categories. Each rule names a category and says what to match:
+#   name    - words in the business or person's name (any of them, ignoring case)
+#   number  - the Pay Bill, till or phone number shown on the statement
+#   account - the account number you paid to (with Pay Bill)
+#   kind    - paybill, buy_goods, sent, withdrawal, airtime, ... (see the README)
+#   details - words anywhere in the Details column
+# A rule with several of these needs all of them to match. The first rule that matches wins, and rules in your own
+# file (mpesa-analyser report --rules my-rules.toml) are checked before these.
+
+[[rule]]
+category = "Electricity"
+name = ["KPLC", "KENYA POWER"]
+
+[[rule]]
+category = "Electricity"
+number = ["888880", "888888"]
+
+[[rule]]
+category = "Water"
+name = ["NAIROBI WATER", "NAIROBI CITY WATER", "WATER AND SEWERAGE", "WATER & SEWERAGE", "NCWSC"]
+
+[[rule]]
+category = "Internet and TV"
+name = ["ZUKU", "SAFARICOM HOME", "FAIBA", "DSTV", "GOTV", "STARTIMES", "STARLINK", "POA INTERNET", "JTL",
+        "SHOWMAX", "NETFLIX"]
+
+[[rule]]
+category = "Groceries"
+name = ["NAIVAS", "QUICKMART", "QUICK MART", "CARREFOUR", "CHANDARANA", "MAGUNAS", "CLEANSHELF", "TUSKYS",
+        "EASTMATT", "KASSMATT", "SUPERMARKET", "MINIMART", "MINI MART", "VEGETABLES", "GROCER", "BUTCHERY",
+        "MAMA MBOGA"]
+
+[[rule]]
+category = "Eating out"
+name = ["JAVA HOUSE", "ARTCAFFE", "KFC", "CHICKEN INN", "PIZZA INN", "GALITOS", "BIG SQUARE", "CJ'S", "CAFE",
+        "RESTAURANT", "HOTEL", "GLOVO", "UBER EATS", "BOLT FOOD"]
+
+[[rule]]
+category = "Transport"
+name = ["UBER", "BOLT", "LITTLE CAB", "FARAS", "SWVL", "MATATU", "BUS SERVICE", "EASY COACH",
+        "MASH POA", "SGR", "KENYA RAILWAYS"]
+
+[[rule]]
+category = "Fuel"
+name = ["TOTALENERGIES", "TOTAL ENERGIES", "RUBIS", "SHELL", "OLA ENERGY", "VIVO ENERGY", "GULF ENERGY",
+        "NATIONAL OIL", "PETROL STATION", "SERVICE STATION"]
+
+[[rule]]
+category = "Health"
+name = ["PHARMACY", "CHEMIST", "HOSPITAL", "CLINIC", "MEDICAL", "GOODLIFE", "HAPLOS", "SHA ", "NHIF"]
+
+[[rule]]
+category = "Education"
+name = ["UNIVERSITY", "SCHOOL", "ACADEMY", "COLLEGE", "HELB", "KNEC", "TUITION"]
+
+[[rule]]
+category = "Government"
+name = ["KRA", "KENYA REVENUE", "ECITIZEN", "E-CITIZEN", "NSSF", "NTSA", "COUNTY GOVERNMENT", "NAIROBI CITY COUNTY"]
+
+[[rule]]
+category = "Betting"
+name = ["SPORTPESA", "BETIKA", "ODIBETS", "MOZZART", "BETWAY", "22BET", "1XBET", "SHABIKI", "BETIN", "KWIKBET",
+        "BANGBET", "BETSAFE"]
+
+[[rule]]
+category = "Loans"
+name = ["TALA", "ZENKA", "OKOLEA", "TIMIZA", "HUSTLER FUND", "M-KOPA", "MKOPA", "WATU"]
+
+[[rule]]
+category = "Shopping"
+name = ["JUMIA", "KILIMALL", "MASOKO", "DECATHLON", "MR PRICE", "LC WAIKIKI", "HOTPOINT", "PHONE", "ELECTRONICS"]

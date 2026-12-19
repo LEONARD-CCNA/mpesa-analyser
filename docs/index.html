@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>M-Pesa statement analysis: AMANI MFANO (SAMPLE)</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface: #ffffff; --plane: #f6f7f8; --ink: #191919; --ink-2: #5f6368; --line: #e7e7e7; --axis: #c2c2c2;
+  --s1: #257de0; --s2: #f47230; --muted: #c9ced6; --in: #006c10; --out: #b3261e; --ring: rgba(11,11,11,0.10);
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark;
+    --surface: #191919; --plane: #0f0f0f; --ink: #efefef; --ink-2: #a3a3a3; --line: #303030; --axis: #474747;
+    --s1: #338ced; --s2: #e76624; --muted: #4a4f57; --in: #53c556; --out: #ff8a80; --ring: rgba(255,255,255,0.10); }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--plane); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 1rem; font-weight: 600; margin: 0 0 4px; color: var(--ink-2); }
+h2 { font-size: 1.25rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+p { margin: 0 0 10px; }
+.lede { color: var(--ink-2); margin-bottom: 16px; max-width: 68ch; }
+.meta { color: var(--ink-2); font-size: 0.9rem; margin: 0 0 28px; }
+.card { background: var(--surface); border-radius: 10px; box-shadow: 0 0 0 1px var(--ring); padding: 22px 24px; margin-bottom: 18px; }
+.hero { font-size: 3.1rem; font-weight: 650; line-height: 1.05; letter-spacing: -0.02em; margin: 6px 0 8px; }
+.hero small { font-size: 1.1rem; font-weight: 500; color: var(--ink-2); letter-spacing: 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 18px 24px; margin-top: 22px; }
+.tile b { display: block; font-size: 1.45rem; font-weight: 650; }
+.tile span { color: var(--ink-2); font-size: 0.88rem; }
+.chart { width: 100%; height: auto; display: block; margin: 12px 0 4px; overflow: visible; }
+.chart text { font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.chart .tick { fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.chart .faint { opacity: 0.8; font-size: 11px; }
+.chart .label { fill: var(--ink); }
+.chart .value { fill: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.chart .inside { fill: #fff; font-weight: 600; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .axis { stroke: var(--axis); stroke-width: 1; }
+.chart .s1 { fill: var(--s1); } .chart .s2 { fill: var(--s2); } .chart .muted { fill: var(--muted); }
+.chart .line { fill: none; stroke: var(--s1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .area { fill: var(--s1); opacity: 0.1; }
+.chart .dot, .chart .cross-dot { fill: var(--s1); stroke: var(--surface); stroke-width: 2; }
+.chart .cross { stroke: var(--axis); stroke-width: 1; }
+.chart .hit { fill: transparent; }
+.chart [data-tip]:hover:not(.hit) { opacity: 0.85; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; color: var(--ink-2); font-size: 0.88rem; margin: 6px 0 0; padding: 0; list-style: none; }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.legend .k1 { background: var(--s1); } .legend .k2 { background: var(--s2); }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--ink-2); font-size: 0.9rem; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem; }
+th { text-align: left; font-weight: 600; color: var(--ink-2); font-size: 0.82rem; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sub { color: var(--ink-2); font-size: 0.85rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.facts { margin: 12px 0 0; padding-left: 18px; }
+.facts li { margin-bottom: 6px; }
+.checks { list-style: none; padding-left: 0; }
+.checks li { display: flex; gap: 8px; }
+.in { color: var(--in); } .out { color: var(--out); }
+.check { display: inline-block; min-width: 1.2em; font-weight: 700; }
+.ok { color: var(--in); } .warn { color: var(--out); }
+footer { color: var(--ink-2); font-size: 0.85rem; margin-top: 28px; }
+#tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--surface); padding: 6px 9px; border-radius: 6px;
+       font-size: 0.82rem; max-width: 280px; display: none; z-index: 5; }
+.scroll { overflow-x: auto; }
+.bars { margin: 14px 0 4px; }
+.bar-row { display: grid; grid-template-columns: minmax(96px, 170px) 1fr; gap: 10px; align-items: center; padding: 4px 0; }
+.bar-name { text-align: right; font-size: 0.86rem; line-height: 1.2; }
+.bar-track { display: block; width: calc(100% - 70px); }
+.bar { display: block; position: relative; height: 18px; background: var(--s1); border-radius: 0 4px 4px 0; }
+.bar-value { position: absolute; left: calc(100% + 8px); top: 0; line-height: 18px; font-size: 0.82rem; font-weight: 600;
+  font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+.bar-row:hover .bar { opacity: 0.85; }
+@media (max-width: 640px) { .two { grid-template-columns: 1fr; } .hero { font-size: 2.3rem; } .hero small { display: block; margin-top: 6px; }
+  .card { padding: 18px; } .scroll .chart { min-width: 560px; }
+  .bar-row { grid-template-columns: 8em 1fr; gap: 8px; } .bar-name { font-size: 0.8rem; } }
+@media print { body { background: #fff; } .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; } details { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1>M-Pesa statement analysis</h1>
+<p class="meta">AMANI MFANO (SAMPLE), 25 May 2026 to 23 Nov 2026 (183 days, 465 transactions). Made on your own computer from your statement; nothing was uploaded.</p>
+
+<section class="card">
+  <h2>On average, each month</h2>
+  <p class="hero">KES 77,787 <small>spent, of KES 84,816 coming in</small></p>
+  <p class="lede">Over the whole period, more came in than went out: KES 509,900 in and KES 467,641 out, leaving KES 42,259. These figures leave out money moved to and from savings and Fuliza, which the statement's own totals include (KES 540,468 in, KES 540,209 out).</p>
+  <div class="tiles">
+    <div class="tile"><b>509,900</b><span>Income</span></div>
+    <div class="tile"><b>467,641</b><span>Spending</span></div>
+    <div class="tile"><b>42,000</b><span>Moved to savings, net</span></div>
+    <div class="tile"><b>1,311</b><span>M-Pesa charges</span></div>
+    <div class="tile"><b>24,568</b><span>Borrowed on Fuliza</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Month by month</h2>
+  <p class="lede">What came in and went out each month. Months marked “part” are cut short by the statement’s dates.</p>
+  <ul class="legend"><li><i class="k1"></i>Income</li><li><i class="k2"></i>Spending</li></ul>
+  <div class="scroll"><svg class="chart" viewBox="0 0 720 240" role="img" aria-label="Income and spending by month"><line class="axis" x1="52" x2="712" y1="194.0" y2="194.0"/><text class="tick" x="44" y="198.0" text-anchor="end">0</text><line class="grid" x1="52" x2="712" y1="149.0" y2="149.0"/><text class="tick" x="44" y="153.0" text-anchor="end">25K</text><line class="grid" x1="52" x2="712" y1="104.0" y2="104.0"/><text class="tick" x="44" y="108.0" text-anchor="end">50K</text><line class="grid" x1="52" x2="712" y1="59.0" y2="59.0"/><text class="tick" x="44" y="63.0" text-anchor="end">75K</text><line class="grid" x1="52" x2="712" y1="14.0" y2="14.0"/><text class="tick" x="44" y="18.0" text-anchor="end">100K</text><path class="s1" d="M74.1,194.0v-147.9a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v147.9z" data-tip="May 2026: Income KES 84,400 (part)"/><rect class="hit" x="73.1" y="14.0" width="26.0" height="180.0" data-tip="May 2026: Income KES 84,400 (part)"/><path class="s2" d="M100.1,194.0v-62.2a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v62.2z" data-tip="May 2026: Spending KES 36,781 (part)"/><rect class="hit" x="99.1" y="14.0" width="26.0" height="180.0" data-tip="May 2026: Spending KES 36,781 (part)"/><text class="tick" x="99.1" y="212.0" text-anchor="middle">May 2026</text><text class="tick faint" x="99.1" y="227.0" text-anchor="middle">part</text><path class="s1" d="M168.4,194.0v-145.8a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v145.8z" data-tip="Jun: Income KES 83,200"/><rect class="hit" x="167.4" y="14.0" width="26.0" height="180.0" data-tip="Jun: Income KES 83,200"/><path class="s2" d="M194.4,194.0v-142.5a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v142.5z" data-tip="Jun: Spending KES 81,404"/><rect class="hit" x="193.4" y="14.0" width="26.0" height="180.0" data-tip="Jun: Spending KES 81,404"/><text class="tick" x="193.4" y="212.0" text-anchor="middle">Jun</text><path class="s1" d="M262.7,194.0v-150.4a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v150.4z" data-tip="Jul: Income KES 85,800"/><rect class="hit" x="261.7" y="14.0" width="26.0" height="180.0" data-tip="Jul: Income KES 85,800"/><path class="s2" d="M288.7,194.0v-133.3a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v133.3z" data-tip="Jul: Spending KES 76,282"/><rect class="hit" x="287.7" y="14.0" width="26.0" height="180.0" data-tip="Jul: Spending KES 76,282"/><text class="tick" x="287.7" y="212.0" text-anchor="middle">Jul</text><path class="s1" d="M357.0,194.0v-145.2a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v145.2z" data-tip="Aug: Income KES 82,900"/><rect class="hit" x="356.0" y="14.0" width="26.0" height="180.0" data-tip="Aug: Income KES 82,900"/><path class="s2" d="M383.0,194.0v-128.6a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v128.6z" data-tip="Aug: Spending KES 73,669"/><rect class="hit" x="382.0" y="14.0" width="26.0" height="180.0" data-tip="Aug: Spending KES 73,669"/><text class="tick" x="382.0" y="212.0" text-anchor="middle">Aug</text><path class="s1" d="M451.3,194.0v-149.4a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v149.4z" data-tip="Sep: Income KES 85,200"/><rect class="hit" x="450.3" y="14.0" width="26.0" height="180.0" data-tip="Sep: Income KES 85,200"/><path class="s2" d="M477.3,194.0v-136.7a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v136.7z" data-tip="Sep: Spending KES 78,147"/><rect class="hit" x="476.3" y="14.0" width="26.0" height="180.0" data-tip="Sep: Spending KES 78,147"/><text class="tick" x="476.3" y="212.0" text-anchor="middle">Sep</text><path class="s1" d="M545.6,194.0v-147.6a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v147.6z" data-tip="Oct: Income KES 84,200"/><rect class="hit" x="544.6" y="14.0" width="26.0" height="180.0" data-tip="Oct: Income KES 84,200"/><path class="s2" d="M571.6,194.0v-133.0a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v133.0z" data-tip="Oct: Spending KES 76,129"/><rect class="hit" x="570.6" y="14.0" width="26.0" height="180.0" data-tip="Oct: Spending KES 76,129"/><text class="tick" x="570.6" y="212.0" text-anchor="middle">Oct</text><path class="s1" d="M639.9,194.0v-3.6a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v3.6z" data-tip="Nov: Income KES 4,200 (part)"/><rect class="hit" x="638.9" y="14.0" width="26.0" height="180.0" data-tip="Nov: Income KES 4,200 (part)"/><path class="s2" d="M665.9,194.0v-77.4a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v77.4z" data-tip="Nov: Spending KES 45,229 (part)"/><rect class="hit" x="664.9" y="14.0" width="26.0" height="180.0" data-tip="Nov: Spending KES 45,229 (part)"/><text class="tick" x="664.9" y="212.0" text-anchor="middle">Nov</text><text class="tick faint" x="664.9" y="227.0" text-anchor="middle">part</text></svg></div>
+  <details><summary>Show as a table</summary>
+  <table><tr><th>Month</th><th class="num">Income</th><th class="num">Spending</th><th class="num">Difference</th><th class="num">Charges</th><th class="num">Fuliza</th></tr>
+  <tr><td>May 2026 <span class="sub">(part)</span></td><td class="num">84,400</td><td class="num">36,781</td><td class="num in">+47,619</td><td class="num">87</td><td class="num">0</td></tr>
+  <tr><td>June 2026</td><td class="num">83,200</td><td class="num">81,404</td><td class="num in">+1,796</td><td class="num">148</td><td class="num">4,904</td></tr>
+  <tr><td>July 2026</td><td class="num">85,800</td><td class="num">76,282</td><td class="num in">+9,518</td><td class="num">148</td><td class="num">4,885</td></tr>
+  <tr><td>August 2026</td><td class="num">82,900</td><td class="num">73,669</td><td class="num in">+9,231</td><td class="num">266</td><td class="num">4,979</td></tr>
+  <tr><td>September 2026</td><td class="num">85,200</td><td class="num">78,147</td><td class="num in">+7,053</td><td class="num">282</td><td class="num">4,895</td></tr>
+  <tr><td>October 2026</td><td class="num">84,200</td><td class="num">76,129</td><td class="num in">+8,071</td><td class="num">257</td><td class="num">4,905</td></tr>
+  <tr><td>November 2026 <span class="sub">(part)</span></td><td class="num">4,200</td><td class="num">45,229</td><td class="num out">−41,029</td><td class="num">123</td><td class="num">0</td></tr>
+  </table></details>
+</section>
+
+<section class="card">
+  <h2>Where the money went</h2>
+  <p class="lede">Spending by category. Categories come from built-in rules for common businesses and your own rules; anything else paid by Pay Bill or Buy Goods is under “Other bills and shops”.</p>
+  <div class="bars" role="img" aria-label="Spending by category"><div class="bar-row" data-tip="Groceries: KES 145,292"><span class="bar-name">Groceries</span><span class="bar-track"><span class="bar" style="width:100.00%"><span class="bar-value">145,292</span></span></span></div><div class="bar-row" data-tip="Rent: KES 132,000"><span class="bar-name">Rent</span><span class="bar-track"><span class="bar" style="width:90.85%"><span class="bar-value">132,000</span></span></span></div><div class="bar-row" data-tip="Sent to people: KES 31,700"><span class="bar-name">Sent to people</span><span class="bar-track"><span class="bar" style="width:21.82%"><span class="bar-value">31,700</span></span></span></div><div class="bar-row" data-tip="Transport: KES 30,618"><span class="bar-name">Transport</span><span class="bar-track"><span class="bar" style="width:21.07%"><span class="bar-value">30,618</span></span></span></div><div class="bar-row" data-tip="Eating out: KES 27,916"><span class="bar-name">Eating out</span><span class="bar-track"><span class="bar" style="width:19.21%"><span class="bar-value">27,916</span></span></span></div><div class="bar-row" data-tip="Cash withdrawals: KES 24,000"><span class="bar-name">Cash withdrawals</span><span class="bar-track"><span class="bar" style="width:16.52%"><span class="bar-value">24,000</span></span></span></div><div class="bar-row" data-tip="Family: KES 22,000"><span class="bar-name">Family</span><span class="bar-track"><span class="bar" style="width:15.14%"><span class="bar-value">22,000</span></span></span></div><div class="bar-row" data-tip="Internet and TV: KES 17,994"><span class="bar-name">Internet and TV</span><span class="bar-track"><span class="bar" style="width:12.38%"><span class="bar-value">17,994</span></span></span></div><div class="bar-row" data-tip="Electricity: KES 11,500"><span class="bar-name">Electricity</span><span class="bar-track"><span class="bar" style="width:7.92%"><span class="bar-value">11,500</span></span></span></div><div class="bar-row" data-tip="Health: KES 9,440"><span class="bar-name">Health</span><span class="bar-track"><span class="bar" style="width:6.50%"><span class="bar-value">9,440</span></span></span></div><div class="bar-row" data-tip="Airtime and bundles: KES 8,871"><span class="bar-name">Airtime and bundles</span><span class="bar-track"><span class="bar" style="width:6.11%"><span class="bar-value">8,871</span></span></span></div><div class="bar-row" data-tip="Water: KES 4,999"><span class="bar-name">Water</span><span class="bar-track"><span class="bar" style="width:3.44%"><span class="bar-value">4,999</span></span></span></div><div class="bar-row" data-tip="M-Pesa charges: KES 1,311"><span class="bar-name">M-Pesa charges</span><span class="bar-track"><span class="bar" style="width:0.90%"><span class="bar-value">1,311</span></span></span></div></div>
+  <details><summary>Show as a table</summary>
+  <table><tr><th>Category</th><th class="num">Total</th><th class="num">Per month</th><th class="num">Share</th><th class="num">Payments</th></tr>
+  <tr><td>Groceries</td><td class="num">145,292</td><td class="num">24,168</td><td class="num">31%</td><td class="num">114</td></tr>
+  <tr><td>Rent</td><td class="num">132,000</td><td class="num">21,957</td><td class="num">28%</td><td class="num">6</td></tr>
+  <tr><td>Sent to people</td><td class="num">31,700</td><td class="num">5,273</td><td class="num">7%</td><td class="num">17</td></tr>
+  <tr><td>Transport</td><td class="num">30,618</td><td class="num">5,093</td><td class="num">7%</td><td class="num">64</td></tr>
+  <tr><td>Eating out</td><td class="num">27,916</td><td class="num">4,644</td><td class="num">6%</td><td class="num">34</td></tr>
+  <tr><td>Cash withdrawals</td><td class="num">24,000</td><td class="num">3,992</td><td class="num">5%</td><td class="num">13</td></tr>
+  <tr><td>Family</td><td class="num">22,000</td><td class="num">3,659</td><td class="num">5%</td><td class="num">6</td></tr>
+  <tr><td>Internet and TV</td><td class="num">17,994</td><td class="num">2,993</td><td class="num">4%</td><td class="num">6</td></tr>
+  <tr><td>Electricity</td><td class="num">11,500</td><td class="num">1,913</td><td class="num">2%</td><td class="num">9</td></tr>
+  <tr><td>Health</td><td class="num">9,440</td><td class="num">1,570</td><td class="num">2%</td><td class="num">10</td></tr>
+  <tr><td>Airtime and bundles</td><td class="num">8,871</td><td class="num">1,476</td><td class="num">2%</td><td class="num">80</td></tr>
+  <tr><td>Water</td><td class="num">4,999</td><td class="num">832</td><td class="num">1%</td><td class="num">6</td></tr>
+  <tr><td>M-Pesa charges</td><td class="num">1,311</td><td class="num">218</td><td class="num">0%</td><td class="num">36</td></tr>
+  </table></details>
+</section>
+
+<section class="card">
+  <h2>Biggest places you paid</h2>
+  <table><tr><th>Business</th><th>Category</th><th class="num">Total</th><th class="num">Payments</th></tr>
+  <tr><td>MAKAO BORA HOMES</td><td>Rent</td><td class="num">132,000</td><td class="num">6</td></tr>
+  <tr><td>NAIVAS SUPERMARKET THIKA RD</td><td>Groceries</td><td class="num">93,794</td><td class="num">23</td></tr>
+  <tr><td>QUICKMART ROYSAMBU</td><td>Groceries</td><td class="num">38,556</td><td class="num">48</td></tr>
+  <tr><td>JAVA HOUSE TRM</td><td>Eating out</td><td class="num">27,916</td><td class="num">34</td></tr>
+  <tr><td>UBER KENYA</td><td>Transport</td><td class="num">19,365</td><td class="num">39</td></tr>
+  <tr><td>ZUKU</td><td>Internet and TV</td><td class="num">17,994</td><td class="num">6</td></tr>
+  <tr><td>MAMA NJOKI VEGETABLES</td><td>Groceries</td><td class="num">12,942</td><td class="num">43</td></tr>
+  <tr><td>KPLC PREPAID</td><td>Electricity</td><td class="num">11,500</td><td class="num">9</td></tr>
+  <tr><td>BOLT</td><td>Transport</td><td class="num">11,253</td><td class="num">25</td></tr>
+  <tr><td>GOODLIFE PHARMACY</td><td>Health</td><td class="num">9,440</td><td class="num">10</td></tr>
+  </table>
+</section>
+
+
+<section class="card">
+  <h2>Regular payments</h2>
+  <p class="lede">Payments to the same place in at least three months, for about the same amount each time.</p>
+  <table><tr><th>To</th><th>Category</th><th class="num">Usually</th><th class="num">Around day</th><th class="num">Months</th></tr>
+  <tr><td>MAKAO BORA HOMES <span class="sub">Acc. B7-ROYSAMBU</span></td><td>Rent</td><td class="num">22,000</td><td class="num">25</td><td class="num">6</td></tr>
+  <tr><td>AMANI MFANO SNR</td><td>Family</td><td class="num">3,500</td><td class="num">3</td><td class="num">6</td></tr>
+  <tr><td>ZUKU <span class="sub">Acc. 99102231</span></td><td>Internet and TV</td><td class="num">2,999</td><td class="num">1</td><td class="num">6</td></tr>
+  </table>
+</section>
+
+
+<section class="card">
+  <h2>M-Pesa charges</h2>
+  <p class="lede">KES 1,311 in 36 charges, about KES 218 a month and 0.3% of spending.</p>
+  
+  <svg class="chart" viewBox="0 0 720 28" role="img" aria-label="M-Pesa charges by what they were for"><rect class="s1" x="0.0" y="0" width="473.7" height="28" rx="4" data-tip="Sending money: KES 865, 66%"/><text class="inside" x="10.0" y="18.5">66%</text><rect class="s2" x="475.7" y="0" width="244.3" height="28" rx="4" data-tip="Withdrawing cash: KES 446, 34%"/><text class="inside" x="485.7" y="18.5">34%</text></svg>
+  <ul class="legend"><li><i class="k1"></i>Sending money: KES 865</li><li><i class="k2"></i>Withdrawing cash: KES 446</li></ul>
+  
+  <ul class="facts">
+    <li>23 transfers to people cost KES 865 in charges, KES 38 each on average.</li>
+    <li>13 cash withdrawals cost KES 446, KES 34 each on average.</li>
+    
+  </ul>
+</section>
+
+
+<section class="card">
+  <h2>Fuliza</h2>
+  <p class="lede">Fuliza lent KES 24,568 in 28 loans, on 20 different days in 5 months, between 20 Jun and 23 Oct. KES 24,568 was repaid within the period. Fuliza’s own daily charges don’t appear on the statement as separate lines, so they aren’t counted here.</p>
+  <div class="tiles">
+    <div class="tile"><b>28</b><span>Times borrowed</span></div>
+    <div class="tile"><b>877</b><span>Average each time</span></div>
+    <div class="tile"><b>4,684</b><span>Largest</span></div>
+  </div>
+</section>
+
+
+<section class="card">
+  <h2>Your balance</h2>
+  <p class="lede">The balance at the end of each day.</p>
+  <div class="scroll"><svg class="chart line-chart" viewBox="0 0 720 230" role="img" aria-label="Balance at the end of each day"><line class="axis" x1="52" x2="704" y1="202.0" y2="202.0"/><text class="tick" x="44" y="206.0" text-anchor="end">0</text><line class="grid" x1="52" x2="704" y1="140.7" y2="140.7"/><text class="tick" x="44" y="144.7" text-anchor="end">20K</text><line class="grid" x1="52" x2="704" y1="79.3" y2="79.3"/><text class="tick" x="44" y="83.3" text-anchor="end">40K</text><line class="grid" x1="52" x2="704" y1="18.0" y2="18.0"/><text class="tick" x="44" y="22.0" text-anchor="end">60K</text><text class="tick" x="77.1" y="222" text-anchor="middle">Jun</text><text class="tick" x="184.5" y="222" text-anchor="middle">Jul</text><text class="tick" x="295.6" y="222" text-anchor="middle">Aug</text><text class="tick" x="406.7" y="222" text-anchor="middle">Sep</text><text class="tick" x="514.1" y="222" text-anchor="middle">Oct</text><text class="tick" x="625.2" y="222" text-anchor="middle">Nov</text><path class="area" d="M52.0,44.2L55.6,52.9L59.2,57.0L62.7,59.7L66.3,58.8L69.9,79.4L73.5,80.5L77.1,97.4L80.7,98.3L84.2,109.0L87.8,111.5L91.4,115.3L95.0,134.4L98.6,136.0L102.2,139.2L105.7,140.4L109.3,162.1L112.9,166.4L116.5,171.7L120.1,183.9L123.6,185.4L127.2,176.2L130.8,177.7L134.4,182.6L138.0,184.7L141.6,186.7L145.1,202.0L148.7,202.0L152.3,202.0L155.9,202.0L159.5,202.0L163.1,60.9L166.6,70.5L170.2,87.1L173.8,88.9L177.4,90.3L181.0,90.3L184.5,102.3L188.1,105.8L191.7,125.0L195.3,143.2L198.9,153.9L202.5,163.5L206.0,166.7L209.6,169.0L213.2,175.1L216.8,178.8L220.4,196.1L224.0,196.4L227.5,200.7L231.1,202.0L234.7,202.0L238.3,202.0L241.9,202.0L245.5,202.0L249.0,202.0L252.6,202.0L256.2,196.8L259.8,196.8L263.4,201.0L266.9,202.0L270.5,75.6L274.1,78.1L277.7,83.1L281.3,87.2L284.9,88.7L288.4,90.4L292.0,85.7L295.6,113.4L299.2,117.4L302.8,129.0L306.4,145.4L309.9,149.4L313.5,154.0L317.1,159.2L320.7,179.0L324.3,183.4L327.8,188.1L331.4,200.2L335.0,202.0L338.6,199.2L342.2,202.0L345.8,202.0L349.3,202.0L352.9,202.0L356.5,202.0L360.1,202.0L363.7,202.0L367.3,202.0L370.8,202.0L374.4,202.0L378.0,202.0L381.6,59.7L385.2,63.3L388.7,69.7L392.3,71.0L395.9,80.4L399.5,80.4L403.1,81.9L406.7,91.6L410.2,95.4L413.8,108.2L417.4,108.5L421.0,119.5L424.6,131.7L428.2,139.4L431.7,139.6L435.3,140.8L438.9,151.3L442.5,153.0L446.1,171.2L449.6,173.5L453.2,175.1L456.8,180.4L460.4,189.3L464.0,195.8L467.6,199.4L471.1,202.0L474.7,202.0L478.3,202.0L481.9,202.0L485.5,202.0L489.1,202.0L492.6,61.1L496.2,76.6L499.8,80.3L503.4,80.5L507.0,81.8L510.5,84.8L514.1,96.7L517.7,104.0L521.3,121.3L524.9,135.1L528.5,139.2L532.0,146.0L535.6,148.4L539.2,149.1L542.8,151.1L546.4,176.5L550.0,187.9L553.5,188.5L557.1,188.6L560.7,190.4L564.3,198.0L567.9,200.1L571.5,202.0L575.0,202.0L578.6,202.0L582.2,202.0L585.8,202.0L589.4,197.7L592.9,200.8L596.5,200.9L600.1,56.5L603.7,56.6L607.3,62.0L610.9,63.4L614.4,64.4L618.0,70.6L621.6,84.6L625.2,99.5L628.8,100.0L632.4,119.7L635.9,118.6L639.5,119.1L643.1,125.4L646.7,141.3L650.3,143.2L653.8,146.6L657.4,149.4L661.0,151.5L664.6,152.3L668.2,157.7L671.8,168.1L675.3,158.9L678.9,161.4L682.5,162.1L686.1,170.9L689.7,173.0L693.3,179.4L696.8,196.8L700.4,194.1L704.0,201.2L704.0,202.0L52.0,202.0Z"/><path class="line" d="M52.0,44.2L55.6,52.9L59.2,57.0L62.7,59.7L66.3,58.8L69.9,79.4L73.5,80.5L77.1,97.4L80.7,98.3L84.2,109.0L87.8,111.5L91.4,115.3L95.0,134.4L98.6,136.0L102.2,139.2L105.7,140.4L109.3,162.1L112.9,166.4L116.5,171.7L120.1,183.9L123.6,185.4L127.2,176.2L130.8,177.7L134.4,182.6L138.0,184.7L141.6,186.7L145.1,202.0L148.7,202.0L152.3,202.0L155.9,202.0L159.5,202.0L163.1,60.9L166.6,70.5L170.2,87.1L173.8,88.9L177.4,90.3L181.0,90.3L184.5,102.3L188.1,105.8L191.7,125.0L195.3,143.2L198.9,153.9L202.5,163.5L206.0,166.7L209.6,169.0L213.2,175.1L216.8,178.8L220.4,196.1L224.0,196.4L227.5,200.7L231.1,202.0L234.7,202.0L238.3,202.0L241.9,202.0L245.5,202.0L249.0,202.0L252.6,202.0L256.2,196.8L259.8,196.8L263.4,201.0L266.9,202.0L270.5,75.6L274.1,78.1L277.7,83.1L281.3,87.2L284.9,88.7L288.4,90.4L292.0,85.7L295.6,113.4L299.2,117.4L302.8,129.0L306.4,145.4L309.9,149.4L313.5,154.0L317.1,159.2L320.7,179.0L324.3,183.4L327.8,188.1L331.4,200.2L335.0,202.0L338.6,199.2L342.2,202.0L345.8,202.0L349.3,202.0L352.9,202.0L356.5,202.0L360.1,202.0L363.7,202.0L367.3,202.0L370.8,202.0L374.4,202.0L378.0,202.0L381.6,59.7L385.2,63.3L388.7,69.7L392.3,71.0L395.9,80.4L399.5,80.4L403.1,81.9L406.7,91.6L410.2,95.4L413.8,108.2L417.4,108.5L421.0,119.5L424.6,131.7L428.2,139.4L431.7,139.6L435.3,140.8L438.9,151.3L442.5,153.0L446.1,171.2L449.6,173.5L453.2,175.1L456.8,180.4L460.4,189.3L464.0,195.8L467.6,199.4L471.1,202.0L474.7,202.0L478.3,202.0L481.9,202.0L485.5,202.0L489.1,202.0L492.6,61.1L496.2,76.6L499.8,80.3L503.4,80.5L507.0,81.8L510.5,84.8L514.1,96.7L517.7,104.0L521.3,121.3L524.9,135.1L528.5,139.2L532.0,146.0L535.6,148.4L539.2,149.1L542.8,151.1L546.4,176.5L550.0,187.9L553.5,188.5L557.1,188.6L560.7,190.4L564.3,198.0L567.9,200.1L571.5,202.0L575.0,202.0L578.6,202.0L582.2,202.0L585.8,202.0L589.4,197.7L592.9,200.8L596.5,200.9L600.1,56.5L603.7,56.6L607.3,62.0L610.9,63.4L614.4,64.4L618.0,70.6L621.6,84.6L625.2,99.5L628.8,100.0L632.4,119.7L635.9,118.6L639.5,119.1L643.1,125.4L646.7,141.3L650.3,143.2L653.8,146.6L657.4,149.4L661.0,151.5L664.6,152.3L668.2,157.7L671.8,168.1L675.3,158.9L678.9,161.4L682.5,162.1L686.1,170.9L689.7,173.0L693.3,179.4L696.8,196.8L700.4,194.1L704.0,201.2"/><circle class="dot" cx="145.1" cy="202.0" r="4.5"/><text class="value halo" x="155.1" y="188.0" text-anchor="start">Lowest: KES 0, 20 Jun</text><rect class="hit crosshair" x="52" y="18" width="652" height="184" data-points="52.0|44.2|Mon 25 May: KES 51,455;55.6|52.9|Tue 26 May: KES 48,619;59.2|57.0|Wed 27 May: KES 47,292;62.7|59.7|Thu 28 May: KES 46,417;66.3|58.8|Fri 29 May: KES 46,705;69.9|79.4|Sat 30 May: KES 39,986;73.5|80.5|Sun 31 May: KES 39,619;77.1|97.4|Mon 01 Jun: KES 34,110;80.7|98.3|Tue 02 Jun: KES 33,805;84.2|109.0|Wed 03 Jun: KES 30,322;87.8|111.5|Thu 04 Jun: KES 29,514;91.4|115.3|Fri 05 Jun: KES 28,284;95.0|134.4|Sat 06 Jun: KES 22,059;98.6|136.0|Sun 07 Jun: KES 21,527;102.2|139.2|Mon 08 Jun: KES 20,470;105.7|140.4|Tue 09 Jun: KES 20,076;109.3|162.1|Wed 10 Jun: KES 13,007;112.9|166.4|Thu 11 Jun: KES 11,620;116.5|171.7|Fri 12 Jun: KES 9,865;120.1|183.9|Sat 13 Jun: KES 5,886;123.6|185.4|Sun 14 Jun: KES 5,414;127.2|176.2|Mon 15 Jun: KES 8,414;130.8|177.7|Tue 16 Jun: KES 7,939;134.4|182.6|Wed 17 Jun: KES 6,342;138.0|184.7|Thu 18 Jun: KES 5,649;141.6|186.7|Fri 19 Jun: KES 4,996;145.1|202.0|Sat 20 Jun: KES 0;148.7|202.0|Sun 21 Jun: KES 0;152.3|202.0|Mon 22 Jun: KES 0;155.9|202.0|Tue 23 Jun: KES 0;159.5|202.0|Wed 24 Jun: KES 0;163.1|60.9|Thu 25 Jun: KES 46,023;166.6|70.5|Fri 26 Jun: KES 42,879;170.2|87.1|Sat 27 Jun: KES 37,461;173.8|88.9|Sun 28 Jun: KES 36,885;177.4|90.3|Mon 29 Jun: KES 36,415;181.0|90.3|Tue 30 Jun: KES 36,415;184.5|102.3|Wed 01 Jul: KES 32,516;188.1|105.8|Thu 02 Jul: KES 31,385;191.7|125.0|Fri 03 Jul: KES 25,102;195.3|143.2|Sat 04 Jul: KES 19,166;198.9|153.9|Sun 05 Jul: KES 15,697;202.5|163.5|Mon 06 Jul: KES 12,569;206.0|166.7|Tue 07 Jul: KES 11,508;209.6|169.0|Wed 08 Jul: KES 10,748;213.2|175.1|Thu 09 Jul: KES 8,766;216.8|178.8|Fri 10 Jul: KES 7,574;220.4|196.1|Sat 11 Jul: KES 1,922;224.0|196.4|Sun 12 Jul: KES 1,822;227.5|200.7|Mon 13 Jul: KES 416;231.1|202.0|Tue 14 Jul: KES 0;234.7|202.0|Wed 15 Jul: KES 0;238.3|202.0|Thu 16 Jul: KES 0;241.9|202.0|Fri 17 Jul: KES 0;245.5|202.0|Sat 18 Jul: KES 0;249.0|202.0|Sun 19 Jul: KES 0;252.6|202.0|Mon 20 Jul: KES 0;256.2|196.8|Tue 21 Jul: KES 1,700;259.8|196.8|Wed 22 Jul: KES 1,700;263.4|201.0|Thu 23 Jul: KES 330;266.9|202.0|Fri 24 Jul: KES 0;270.5|75.6|Sat 25 Jul: KES 41,226;274.1|78.1|Sun 26 Jul: KES 40,395;277.7|83.1|Mon 27 Jul: KES 38,771;281.3|87.2|Tue 28 Jul: KES 37,444;284.9|88.7|Wed 29 Jul: KES 36,950;288.4|90.4|Thu 30 Jul: KES 36,399;292.0|85.7|Fri 31 Jul: KES 37,933;295.6|113.4|Sat 01 Aug: KES 28,880;299.2|117.4|Sun 02 Aug: KES 27,577;302.8|129.0|Mon 03 Aug: KES 23,801;306.4|145.4|Tue 04 Aug: KES 18,470;309.9|149.4|Wed 05 Aug: KES 17,147;313.5|154.0|Thu 06 Aug: KES 15,647;317.1|159.2|Fri 07 Aug: KES 13,955;320.7|179.0|Sat 08 Aug: KES 7,504;324.3|183.4|Sun 09 Aug: KES 6,081;327.8|188.1|Mon 10 Aug: KES 4,524;331.4|200.2|Tue 11 Aug: KES 571;335.0|202.0|Wed 12 Aug: KES 0;338.6|199.2|Thu 13 Aug: KES 900;342.2|202.0|Fri 14 Aug: KES 0;345.8|202.0|Sat 15 Aug: KES 0;349.3|202.0|Sun 16 Aug: KES 0;352.9|202.0|Mon 17 Aug: KES 0;356.5|202.0|Tue 18 Aug: KES 0;360.1|202.0|Wed 19 Aug: KES 0;363.7|202.0|Thu 20 Aug: KES 0;367.3|202.0|Fri 21 Aug: KES 0;370.8|202.0|Sat 22 Aug: KES 0;374.4|202.0|Sun 23 Aug: KES 0;378.0|202.0|Mon 24 Aug: KES 0;381.6|59.7|Tue 25 Aug: KES 46,389;385.2|63.3|Wed 26 Aug: KES 45,218;388.7|69.7|Thu 27 Aug: KES 43,126;392.3|71.0|Fri 28 Aug: KES 42,718;395.9|80.4|Sat 29 Aug: KES 39,648;399.5|80.4|Sun 30 Aug: KES 39,648;403.1|81.9|Mon 31 Aug: KES 39,164;406.7|91.6|Tue 01 Sep: KES 36,015;410.2|95.4|Wed 02 Sep: KES 34,771;413.8|108.2|Thu 03 Sep: KES 30,595;417.4|108.5|Fri 04 Sep: KES 30,495;421.0|119.5|Sat 05 Sep: KES 26,916;424.6|131.7|Sun 06 Sep: KES 22,916;428.2|139.4|Mon 07 Sep: KES 20,412;431.7|139.6|Tue 08 Sep: KES 20,362;435.3|140.8|Wed 09 Sep: KES 19,951;438.9|151.3|Thu 10 Sep: KES 16,530;442.5|153.0|Fri 11 Sep: KES 15,977;446.1|171.2|Sat 12 Sep: KES 10,045;449.6|173.5|Sun 13 Sep: KES 9,302;453.2|175.1|Mon 14 Sep: KES 8,765;456.8|180.4|Tue 15 Sep: KES 7,046;460.4|189.3|Wed 16 Sep: KES 4,153;464.0|195.8|Thu 17 Sep: KES 2,023;467.6|199.4|Fri 18 Sep: KES 837;471.1|202.0|Sat 19 Sep: KES 0;474.7|202.0|Sun 20 Sep: KES 0;478.3|202.0|Mon 21 Sep: KES 0;481.9|202.0|Tue 22 Sep: KES 0;485.5|202.0|Wed 23 Sep: KES 0;489.1|202.0|Thu 24 Sep: KES 0;492.6|61.1|Fri 25 Sep: KES 45,950;496.2|76.6|Sat 26 Sep: KES 40,902;499.8|80.3|Sun 27 Sep: KES 39,684;503.4|80.5|Mon 28 Sep: KES 39,634;507.0|81.8|Tue 29 Sep: KES 39,203;510.5|84.8|Wed 30 Sep: KES 38,217;514.1|96.7|Thu 01 Oct: KES 34,352;517.7|104.0|Fri 02 Oct: KES 31,969;521.3|121.3|Sat 03 Oct: KES 26,306;524.9|135.1|Sun 04 Oct: KES 21,822;528.5|139.2|Mon 05 Oct: KES 20,485;532.0|146.0|Tue 06 Oct: KES 18,271;535.6|148.4|Wed 07 Oct: KES 17,491;539.2|149.1|Thu 08 Oct: KES 17,241;542.8|151.1|Fri 09 Oct: KES 16,596;546.4|176.5|Sat 10 Oct: KES 8,327;550.0|187.9|Sun 11 Oct: KES 4,586;553.5|188.5|Mon 12 Oct: KES 4,400;557.1|188.6|Tue 13 Oct: KES 4,380;560.7|190.4|Wed 14 Oct: KES 3,789;564.3|198.0|Thu 15 Oct: KES 1,298;567.9|200.1|Fri 16 Oct: KES 633;571.5|202.0|Sat 17 Oct: KES 0;575.0|202.0|Sun 18 Oct: KES 0;578.6|202.0|Mon 19 Oct: KES 0;582.2|202.0|Tue 20 Oct: KES 0;585.8|202.0|Wed 21 Oct: KES 0;589.4|197.7|Thu 22 Oct: KES 1,400;592.9|200.8|Fri 23 Oct: KES 400;596.5|200.9|Sat 24 Oct: KES 350;600.1|56.5|Sun 25 Oct: KES 47,445;603.7|56.6|Mon 26 Oct: KES 47,425;607.3|62.0|Tue 27 Oct: KES 45,651;610.9|63.4|Wed 28 Oct: KES 45,201;614.4|64.4|Thu 29 Oct: KES 44,865;618.0|70.6|Fri 30 Oct: KES 42,854;621.6|84.6|Sat 31 Oct: KES 38,288;625.2|99.5|Sun 01 Nov: KES 33,418;628.8|100.0|Mon 02 Nov: KES 33,257;632.4|119.7|Tue 03 Nov: KES 26,853;635.9|118.6|Wed 04 Nov: KES 27,208;639.5|119.1|Thu 05 Nov: KES 27,020;643.1|125.4|Fri 06 Nov: KES 24,973;646.7|141.3|Sat 07 Nov: KES 19,780;650.3|143.2|Sun 08 Nov: KES 19,185;653.8|146.6|Mon 09 Nov: KES 18,049;657.4|149.4|Tue 10 Nov: KES 17,138;661.0|151.5|Wed 11 Nov: KES 16,468;664.6|152.3|Thu 12 Nov: KES 16,218;668.2|157.7|Fri 13 Nov: KES 14,448;671.8|168.1|Sat 14 Nov: KES 11,060;675.3|158.9|Sun 15 Nov: KES 14,060;678.9|161.4|Mon 16 Nov: KES 13,254;682.5|162.1|Tue 17 Nov: KES 13,004;686.1|170.9|Wed 18 Nov: KES 10,154;689.7|173.0|Thu 19 Nov: KES 9,453;693.3|179.4|Fri 20 Nov: KES 7,364;696.8|196.8|Sat 21 Nov: KES 1,688;700.4|194.1|Sun 22 Nov: KES 2,592;704.0|201.2|Mon 23 Nov: KES 259"/><line class="cross" x1="0" x2="0" y1="18" y2="202" visibility="hidden"/><circle class="cross-dot" r="4.5" cx="0" cy="0" visibility="hidden"/></svg></div>
+  <details><summary>Show as a table (one row a week)</summary>
+  <table><tr><th>Day</th><th class="num">Balance</th></tr>
+  <tr><td>Sun 31 May</td><td class="num">39,619</td></tr>
+  <tr><td>Sun 7 Jun</td><td class="num">21,527</td></tr>
+  <tr><td>Sun 14 Jun</td><td class="num">5,414</td></tr>
+  <tr><td>Sun 21 Jun</td><td class="num">0</td></tr>
+  <tr><td>Sun 28 Jun</td><td class="num">36,885</td></tr>
+  <tr><td>Sun 5 Jul</td><td class="num">15,697</td></tr>
+  <tr><td>Sun 12 Jul</td><td class="num">1,822</td></tr>
+  <tr><td>Sun 19 Jul</td><td class="num">0</td></tr>
+  <tr><td>Sun 26 Jul</td><td class="num">40,395</td></tr>
+  <tr><td>Sun 2 Aug</td><td class="num">27,577</td></tr>
+  <tr><td>Sun 9 Aug</td><td class="num">6,081</td></tr>
+  <tr><td>Sun 16 Aug</td><td class="num">0</td></tr>
+  <tr><td>Sun 23 Aug</td><td class="num">0</td></tr>
+  <tr><td>Sun 30 Aug</td><td class="num">39,648</td></tr>
+  <tr><td>Sun 6 Sep</td><td class="num">22,916</td></tr>
+  <tr><td>Sun 13 Sep</td><td class="num">9,302</td></tr>
+  <tr><td>Sun 20 Sep</td><td class="num">0</td></tr>
+  <tr><td>Sun 27 Sep</td><td class="num">39,684</td></tr>
+  <tr><td>Sun 4 Oct</td><td class="num">21,822</td></tr>
+  <tr><td>Sun 11 Oct</td><td class="num">4,586</td></tr>
+  <tr><td>Sun 18 Oct</td><td class="num">0</td></tr>
+  <tr><td>Sun 25 Oct</td><td class="num">47,445</td></tr>
+  <tr><td>Sun 1 Nov</td><td class="num">33,418</td></tr>
+  <tr><td>Sun 8 Nov</td><td class="num">19,185</td></tr>
+  <tr><td>Sun 15 Nov</td><td class="num">14,060</td></tr>
+  <tr><td>Sun 22 Nov</td><td class="num">2,592</td></tr>
+  <tr><td>Mon 23 Nov</td><td class="num">259</td></tr>
+  </table></details>
+</section>
+
+<section class="card">
+  <h2>When you spend</h2>
+  <p class="lede">Spending on an average day of each week. Saturdays are the biggest, at KES 5,790.</p>
+  <div class="scroll"><svg class="chart" viewBox="0 0 720 200" role="img" aria-label="Spending on an average day of the week"><line class="axis" x1="52" x2="712" y1="172.0" y2="172.0"/><text class="tick" x="44" y="176.0" text-anchor="end">0</text><line class="grid" x1="52" x2="712" y1="119.3" y2="119.3"/><text class="tick" x="44" y="123.3" text-anchor="end">2K</text><line class="grid" x1="52" x2="712" y1="66.7" y2="66.7"/><text class="tick" x="44" y="70.7" text-anchor="end">4K</text><line class="grid" x1="52" x2="712" y1="14.0" y2="14.0"/><text class="tick" x="44" y="18.0" text-anchor="end">6K</text><path class="muted" d="M87.1,172.0v-49.1a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v49.1z" data-tip="Mondays: KES 2,015 on an average day"/><rect class="hit" x="52.0" y="14" width="94.3" height="158" data-tip="Mondays: KES 2,015 on an average day"/><text class="tick" x="99.1" y="192" text-anchor="middle">Mon</text><path class="muted" d="M181.4,172.0v-55.0a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v55.0z" data-tip="Tuesdays: KES 2,240 on an average day"/><rect class="hit" x="146.3" y="14" width="94.3" height="158" data-tip="Tuesdays: KES 2,240 on an average day"/><text class="tick" x="193.4" y="192" text-anchor="middle">Tue</text><path class="muted" d="M275.7,172.0v-31.6a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v31.6z" data-tip="Wednesdays: KES 1,352 on an average day"/><rect class="hit" x="240.6" y="14" width="94.3" height="158" data-tip="Wednesdays: KES 1,352 on an average day"/><text class="tick" x="287.7" y="192" text-anchor="middle">Wed</text><path class="muted" d="M370.0,172.0v-51.8a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v51.8z" data-tip="Thursdays: KES 2,120 on an average day"/><rect class="hit" x="334.9" y="14" width="94.3" height="158" data-tip="Thursdays: KES 2,120 on an average day"/><text class="tick" x="382.0" y="192" text-anchor="middle">Thu</text><path class="muted" d="M464.3,172.0v-54.6a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v54.6z" data-tip="Fridays: KES 2,224 on an average day"/><rect class="hit" x="429.1" y="14" width="94.3" height="158" data-tip="Fridays: KES 2,224 on an average day"/><text class="tick" x="476.3" y="192" text-anchor="middle">Fri</text><path class="s1" d="M558.6,172.0v-148.5a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v148.5z" data-tip="Saturdays: KES 5,790 on an average day"/><rect class="hit" x="523.4" y="14" width="94.3" height="158" data-tip="Saturdays: KES 5,790 on an average day"/><text class="tick" x="570.6" y="192" text-anchor="middle">Sat</text><text class="value" x="570.6" y="13.5" text-anchor="middle">5,790</text><path class="muted" d="M652.9,172.0v-53.1a4,4 0 0 1 4,-4h16.0a4,4 0 0 1 4,4v53.1z" data-tip="Sundays: KES 2,168 on an average day"/><rect class="hit" x="617.7" y="14" width="94.3" height="158" data-tip="Sundays: KES 2,168 on an average day"/><text class="tick" x="664.9" y="192" text-anchor="middle">Sun</text></svg></div>
+  <details><summary>Show as a table</summary>
+  <table><tr><th>Day</th><th class="num">Average day</th><th class="num">Total</th></tr>
+  <tr><td>Monday</td><td class="num">2,015</td><td class="num">54,394</td></tr>
+  <tr><td>Tuesday</td><td class="num">2,240</td><td class="num">58,228</td></tr>
+  <tr><td>Wednesday</td><td class="num">1,352</td><td class="num">35,157</td></tr>
+  <tr><td>Thursday</td><td class="num">2,120</td><td class="num">55,126</td></tr>
+  <tr><td>Friday</td><td class="num">2,224</td><td class="num">57,837</td></tr>
+  <tr><td>Saturday</td><td class="num">5,790</td><td class="num">150,530</td></tr>
+  <tr><td>Sunday</td><td class="num">2,168</td><td class="num">56,369</td></tr>
+  </table></details>
+</section>
+
+<section class="card two">
+  <div>
+    <h2>Sent to</h2>
+    <table><tr><th>Person</th><th class="num">Total</th><th class="num">Times</th></tr>
+    <tr><td>AMANI MFANO SNR (0722***418)</td><td class="num">22,000</td><td class="num">6</td></tr><tr><td>BRIAN OTIENO (0733***215)</td><td class="num">9,100</td><td class="num">4</td></tr><tr><td>KEVIN MUTUA (0745***130)</td><td class="num">7,400</td><td class="num">4</td></tr><tr><td>GRACE ACHIENG (0798***551)</td><td class="num">5,300</td><td class="num">3</td></tr><tr><td>NJERI WAMBUI (0711***902)</td><td class="num">5,300</td><td class="num">4</td></tr><tr><td>FAITH CHEPKOECH (0720***664)</td><td class="num">4,600</td><td class="num">2</td></tr></table>
+    
+  </div>
+  <div>
+    <h2>Received from</h2>
+    <table><tr><th>Person</th><th class="num">Total</th><th class="num">Times</th></tr>
+    <tr><td>FAITH CHEPKOECH (0720***664)</td><td class="num">4,600</td><td class="num">5</td></tr><tr><td>NJERI WAMBUI (0711***902)</td><td class="num">4,000</td><td class="num">4</td></tr><tr><td>GRACE ACHIENG (0798***551)</td><td class="num">4,000</td><td class="num">2</td></tr><tr><td>BRIAN OTIENO (0733***215)</td><td class="num">3,300</td><td class="num">3</td></tr><tr><td>KEVIN MUTUA (0745***130)</td><td class="num">2,000</td><td class="num">3</td></tr></table>
+    
+  </div>
+</section>
+
+<section class="card">
+  <h2>Largest transactions</h2>
+  <p class="lede">The largest payment to and from each person or business.</p>
+  <div class="two">
+    <div><table><tr><th>Out</th><th class="num">KES</th></tr>
+    <tr><td>MAKAO BORA HOMES<br><span class="sub">25 May 2026, Rent</span></td><td class="num out">22,000</td></tr><tr><td>NAIVAS SUPERMARKET THIKA RD<br><span class="sub">12 Sep 2026, Groceries</span></td><td class="num out">5,699</td></tr><tr><td>AMANI MFANO SNR (0722***418)<br><span class="sub">3 Nov 2026, Family</span></td><td class="num out">5,000</td></tr><tr><td>MWANGI COMMS ROYSAMBU<br><span class="sub">11 Aug 2026, Cash withdrawals</span></td><td class="num out">3,000</td></tr><tr><td>ZUKU<br><span class="sub">1 Jul 2026, Internet and TV</span></td><td class="num out">2,999</td></tr><tr><td>BRIAN OTIENO (0733***215)<br><span class="sub">4 Aug 2026, Sent to people</span></td><td class="num out">2,900</td></tr><tr><td>FAITH CHEPKOECH (0720***664)<br><span class="sub">11 Oct 2026, Sent to people</span></td><td class="num out">2,600</td></tr><tr><td>KEVIN MUTUA (0745***130)<br><span class="sub">10 Jun 2026, Sent to people</span></td><td class="num out">2,400</td></tr></table></div>
+    <div><table><tr><th>In</th><th class="num">KES</th></tr>
+    <tr><td>MFANO TECH SOLUTIONS LTD<br><span class="sub">25 May 2026, Business payments</span></td><td class="num in">82,000</td></tr><tr><td>GRACE ACHIENG (0798***551)<br><span class="sub">15 Sep 2026, Received from people</span></td><td class="num in">2,300</td></tr><tr><td>BRIAN OTIENO (0733***215)<br><span class="sub">22 Nov 2026, Received from people</span></td><td class="num in">2,100</td></tr><tr><td>NJERI WAMBUI (0711***902)<br><span class="sub">31 Jul 2026, Received from people</span></td><td class="num in">2,100</td></tr><tr><td>FAITH CHEPKOECH (0720***664)<br><span class="sub">21 Jul 2026, Received from people</span></td><td class="num in">1,700</td></tr><tr><td>KEVIN MUTUA (0745***130)<br><span class="sub">3 Jun 2026, Received from people</span></td><td class="num in">800</td></tr></table></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Checks on the data</h2>
+  <ul class="facts checks">
+    <li><span class="check ok">✓</span>Read 470 rows from 14 pages.</li>
+    <li><span class="check ok">✓</span>464 of 464 rows add up: the previous balance, plus what came in, minus what went out, equals the balance shown.</li>
+    <li><span class="check ok">✓</span>Left out 5 transactions that didn’t complete (5 failed).</li>
+    <li><span class="check ok">✓</span>Every transaction’s type was recognised.</li>
+  </ul>
+</section>
+
+<footer>Made with <a href="https://github.com/LEONARD-CCNA/mpesa-analyser">mpesa-analyser</a> on 19 Dec 2026. It isn’t made by or affiliated with Safaricom. Export the transactions with <code>mpesa-analyser export</code> to check any figure in a spreadsheet.</footer>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+// Hover tooltips for the charts, and a crosshair on the balance line. The tables carry the same numbers.
+(function () {
+  var tip = document.getElementById("tip");
+  function show(text, x, y) { tip.textContent = text; tip.style.display = "block";
+    tip.style.left = Math.min(x + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (y + 14) + "px"; }
+  function hide() { tip.style.display = "none"; }
+  document.querySelectorAll("[data-tip]").forEach(function (el) {
+    el.addEventListener("mousemove", function (e) { show(el.getAttribute("data-tip"), e.clientX, e.clientY); });
+    el.addEventListener("mouseleave", hide);
+  });
+  document.querySelectorAll(".crosshair").forEach(function (rect) {
+    var svg = rect.ownerSVGElement, line = svg.querySelector(".cross"), dot = svg.querySelector(".cross-dot");
+    var pts = rect.getAttribute("data-points").split(";").map(function (p) { var a = p.split("|"); return [+a[0], +a[1], a[2]]; });
+    rect.addEventListener("mousemove", function (e) {
+      var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      var x = pt.matrixTransform(svg.getScreenCTM().inverse()).x, best = pts[0];
+      pts.forEach(function (p) { if (Math.abs(p[0] - x) < Math.abs(best[0] - x)) best = p; });
+      line.setAttribute("x1", best[0]); line.setAttribute("x2", best[0]); line.setAttribute("visibility", "visible");
+      dot.setAttribute("cx", best[0]); dot.setAttribute("cy", best[1]); dot.setAttribute("visibility", "visible");
+      show(best[2], e.clientX, e.clientY);
+    });
+    rect.addEventListener("mouseleave", function () { hide(); line.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); });
+  });
+})();
+</script>
+</body>
+</html>
