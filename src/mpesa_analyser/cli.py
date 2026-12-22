@@ -101,6 +101,8 @@ def print_summary(a) -> None:
         f"  To savings    KES {kes(t['saved']):>10}",
         f"  Charges       KES {kes(a.fees['total']):>10}   ({a.fees['count']} charges)",
         f"  Fuliza        KES {kes(a.fuliza['borrowed']):>10}   ({a.fuliza['times']} times)",
+        *([f"  Reversed      KES {kes(t['reversed']):>10}   ({t['reversed_count']} returned, not counted above)"]
+          if t["reversed_count"] else []),
         "",
         "Spending by category",
     ]

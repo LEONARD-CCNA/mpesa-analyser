@@ -11,7 +11,7 @@ from .analyse import Analysis
 COLUMNS = {
     "receipt": "Receipt", "time": "Time", "details": "Details", "status": "Status", "paid_in": "Paid in",
     "withdrawn": "Withdrawn", "balance": "Balance", "type": "Type", "category": "Category", "name": "With",
-    "number": "Number", "account": "Account", "fee_for": "Charge for", "balance_ok": "Balance adds up",
+    "number": "Number", "account": "Account", "fee_for": "Charge for", "balance_ok": "Balance adds up", "reversed": "Reversed later",
 }
 
 

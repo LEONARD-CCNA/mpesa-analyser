@@ -53,6 +53,8 @@ def to_frame(statement: Statement, rules_path: str | Path | None = None) -> pd.D
     df["income"] = df["paid_in"].where(done & ~df["internal"], 0.0)
     df["spending"] = df["withdrawn"].where(done & ~df["internal"], 0.0)
 
+    _net_off_reversals(df)
+
     # Charges share their transaction's receipt number, which says what they were for.
     kind_by_receipt = df[df["kind"] != "fee"].drop_duplicates("receipt").set_index("receipt")["kind"]
     df["fee_for"] = None
@@ -60,6 +62,31 @@ def to_frame(statement: Statement, rules_path: str | Path | None = None) -> pd.D
     df.loc[fees, "fee_for"] = [FEE_FOR.get(kind_by_receipt.get(rc, _fee_kind_from_text(d)), "Other charges")
                                for rc, d in zip(df.loc[fees, "receipt"], df.loc[fees, "details"])]
     return df
+
+
+REVERSAL_DAYS = 30  # M-Pesa settles reversal requests within days; this leaves room for slow ones
+
+
+def _net_off_reversals(df: pd.DataFrame) -> None:
+    """Takes payments that were reversed out of spending (and income that was taken back out of income).
+
+    A reversal is a separate row that moves the money back, so without this a wrong payment that was returned would
+    still count as money spent. Each reversal is matched to one earlier transaction for exactly the same amount:
+    the one whose receipt it names, or else the latest within a month. If none fits, nothing is taken off.
+    """
+    df["reversed"] = False
+    done = df["status"] == "COMPLETED"
+    for i in df.index[done & (df["kind"] == "reversal")]:
+        row = df.loc[i]
+        column, amount = ("spending", row["paid_in"]) if row["paid_in"] > 0 else ("income", row["withdrawn"])
+        earlier = df[(df.index < i) & (df[column] == amount) & (amount > 0) & (df["kind"] != "fee")]
+        named = earlier[[receipt in row["details"].upper() for receipt in earlier["receipt"]]] if len(earlier) else earlier
+        recent = earlier[earlier["time"] >= row["time"] - pd.Timedelta(days=REVERSAL_DAYS)]
+        match = named if len(named) else recent
+        if len(match):
+            original = match.index[-1]
+            df.loc[original, column] = 0.0
+            df.loc[original, "reversed"] = True
 
 
 def _fee_kind_from_text(details: str) -> str:
@@ -115,6 +142,8 @@ def analyse(statement: Statement, rules_path: str | Path | None = None) -> Analy
         "saved": done.loc[done["kind"] == "savings_in", "withdrawn"].sum()
                  - done.loc[done["kind"] == "savings_out", "paid_in"].sum(),
         "count": len(done),
+        "reversed": done.loc[done["reversed"], ["paid_in", "withdrawn"]].sum().sum(),
+        "reversed_count": int(done["reversed"].sum()),
     }
     totals["net"] = totals["income"] - totals["spending"]
     months = max(days / 30.44, 1)
@@ -170,20 +199,22 @@ def analyse(statement: Statement, rules_path: str | Path | None = None) -> Analy
         "last": draws["time"].max() if len(draws) else None,
     }
 
+    kept = done[~done["reversed"]]  # a payment that came back doesn't belong in who you paid
+
     def people(kind, column):
-        rows = done[done["kind"] == kind]
+        rows = kept[kept["kind"] == kind]
         if rows.empty:
             return pd.DataFrame(columns=["who", "amount", "count"])
         who = rows["name"].fillna("") + rows["number"].map(lambda n: f" ({n})" if n else "")
         out = rows.assign(who=who.str.strip()).groupby("who")[column].agg(["sum", "count"])
         return out.sort_values("sum", ascending=False, kind="stable").rename(columns={"sum": "amount"}).head(8).reset_index()
 
-    shops = done[done["kind"].isin(["paybill", "buy_goods"])]
+    shops = kept[kept["kind"].isin(["paybill", "buy_goods"])]
     businesses = (shops.assign(who=shops["name"].fillna(shops["number"]).fillna("Unknown"))
                   .groupby(["who", "category"])["withdrawn"].agg(["sum", "count"])
                   .sort_values("sum", ascending=False, kind="stable").rename(columns={"sum": "amount"}).head(10).reset_index())
 
-    recurring = _recurring(done)
+    recurring = _recurring(kept)
 
     daily_balance = done.groupby("date")["balance"].last()
     full_days = pd.date_range(daily_balance.index.min(), daily_balance.index.max(), freq="D")

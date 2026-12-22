@@ -41,7 +41,7 @@ a.monthly         # income, spending, charges and Fuliza by month
 
 ## What the report shows
 
-- **Income and spending**, which leave out money you only moved around: Fuliza you borrowed isn't income, and money put into M-Shwari isn't spending. The statement's own totals are shown too, so the two can be compared.
+- **Income and spending**, which leave out money you only moved around: Fuliza you borrowed isn't income, and money put into M-Shwari isn't spending. A payment that was later reversed is taken off too, so sending money to the wrong number and getting it back doesn't count as spending. The statement's own totals are shown as well, so the two can be compared.
 - **Month by month**, with months the statement only partly covers marked, so they aren't mistaken for quiet ones.
 - **Spending by category** and the businesses you paid most.
 - **Regular payments**: the same place in at least three months, for about the same amount (rent, internet, money sent home).
@@ -88,7 +88,7 @@ A charge shares its transaction's receipt number, which is how the report knows 
 
 ## Tests
 
-`pytest` runs 58 tests. They don't need a real statement: [`tests/factory.py`](tests/factory.py) writes sample statements from a six-month story (salary, rent, shopping, Fuliza, failed payments), in both layouts seen on real statements, then checks that every row comes back exactly. Each sample page is watermarked "SAMPLE DATA, NOT A REAL STATEMENT", carries no company branding, and belongs to a made-up person.
+`pytest` runs 62 tests. They don't need a real statement: [`tests/factory.py`](tests/factory.py) writes sample statements from a six-month story (salary, rent, shopping, Fuliza, failed payments), in both layouts seen on real statements, then checks that every row comes back exactly. Each sample page is watermarked "SAMPLE DATA, NOT A REAL STATEMENT", carries no company branding, and belongs to a made-up person.
 
 - every row read exactly, in both layouts, including wrapped details and times, negative withdrawals and empty cells
 - locked statements: no password, the wrong one, RC4 and AES-256 encryption

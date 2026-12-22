@@ -79,3 +79,55 @@ def test_data_checks(a):
     assert q["balance_ok"] == q["balance_checked"]
     assert q["statuses"] == {"FAILED": q["not_completed"]}
     assert q["unrecognised"] == 0
+
+
+def _statement(*rows):
+    """A statement built directly from (day, details, paid in, withdrawn), for cases the story doesn't have."""
+    from datetime import datetime
+    from decimal import Decimal
+
+    from mpesa_analyser.parse import Row, Statement
+    balance, out = Decimal("10000"), []
+    for i, (day, details, paid_in, withdrawn) in enumerate(rows):
+        balance += Decimal(paid_in) - Decimal(withdrawn)
+        out.append(Row(f"TAAAAAAAA{i}", datetime(2026, 6, day, 9, i), details, "COMPLETED", Decimal(paid_in),
+                       Decimal(withdrawn), balance, 1))
+    return Statement(out, None, None, 1)
+
+
+def test_a_reversed_payment_isnt_spending():
+    a = analyse(_statement(
+        (1, "Customer Transfer to 0711***902 - NJERI WAMBUI", 0, 1500),
+        (2, "Customer Transfer to 0733***215 - WRONG PERSON", 0, 1500),
+        (3, "Customer Transfer Reversal", 1500, 0),
+        (4, "Merchant Payment to 5012345 - BOLT", 0, 300),
+    ))
+    assert a.totals["spending"] == 1800
+    assert (a.totals["reversed"], a.totals["reversed_count"]) == (1500, 1)
+    assert a.people_sent["who"].tolist() == ["NJERI WAMBUI (0711***902)"]  # the latest match is the one returned
+
+
+def test_a_reversal_that_names_its_receipt_matches_that_payment():
+    a = analyse(_statement(
+        (1, "Customer Transfer to 0711***902 - NJERI WAMBUI", 0, 1500),
+        (2, "Customer Transfer to 0733***215 - BRIAN OTIENO", 0, 1500),
+        (3, "Reversal of transaction TAAAAAAAA0", 1500, 0),
+    ))
+    assert a.people_sent["who"].tolist() == ["BRIAN OTIENO (0733***215)"]
+
+
+def test_a_reversal_with_nothing_to_match_changes_nothing():
+    a = analyse(_statement(
+        (1, "Customer Transfer to 0711***902 - NJERI WAMBUI", 0, 1500),
+        (3, "Customer Transfer Reversal", 700, 0),
+    ))
+    assert a.totals["spending"] == 1500 and a.totals["reversed_count"] == 0
+
+
+def test_money_received_and_taken_back_isnt_income():
+    a = analyse(_statement(
+        (1, "Funds received from 0720***664 - FAITH CHEPKOECH", 900, 0),
+        (2, "Funds received from 0798***551 - GRACE ACHIENG", 400, 0),
+        (3, "Customer Transfer Reversal", 0, 900),
+    ))
+    assert a.totals["income"] == 400

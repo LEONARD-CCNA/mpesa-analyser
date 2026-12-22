@@ -218,6 +218,9 @@ footer { color: var(--ink-2); font-size: 0.85rem; margin-top: 28px; }
   <ul class="facts checks">
     <li><span class="check ok">✓</span>Read {{ q.rows }} rows from {{ q.pages }} pages.</li>
     <li><span class="check {{ 'ok' if q.balance_ok == q.balance_checked else 'warn' }}">{{ "✓" if q.balance_ok == q.balance_checked else "!" }}</span>{{ q.balance_ok }} of {{ q.balance_checked }} rows add up: the previous balance, plus what came in, minus what went out, equals the balance shown.{% if q.balance_ok != q.balance_checked %} The others may have been misread; the totals above could be off by those rows.{% endif %}</li>
+    {%- if t.reversed_count %}
+    <li><span class="check ok">✓</span>Left KES {{ kes(t.reversed) }} out of income and spending: {{ t.reversed_count }} payment{{ "s" if t.reversed_count != 1 }} that {{ "were" if t.reversed_count != 1 else "was" }} later reversed.</li>
+    {%- endif %}
     {% if q.not_completed %}<li><span class="check ok">✓</span>Left out {{ q.not_completed }} transaction{{ "s" if q.not_completed != 1 }} that didn’t complete ({% for s, n in q.statuses.items() %}{{ n }} {{ s.lower() }}{{ ", " if not loop.last }}{% endfor %}).</li>{% endif %}
     <li><span class="check {{ 'ok' if not q.unrecognised else 'warn' }}">{{ "✓" if not q.unrecognised else "!" }}</span>{% if q.unrecognised %}{{ q.unrecognised }} transaction{{ "s" if q.unrecognised != 1 }} weren’t recognised and are counted under “Not recognised”, for example: {{ q.unrecognised_examples|join("; ") }}.{% else %}Every transaction’s type was recognised.{% endif %}</li>
   </ul>
